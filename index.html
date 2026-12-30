@@ -1,0 +1,164 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Well360 Mind Map</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--bg:#eef4f6;--card:#fff;--ink:#12303d;--line:#8aa9b6;--sea:#0f5c73;--on:#fff;--red:#c4141c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1d25;--card:#162c37;--ink:#e3eef2;--line:#4d7180;--sea:#7cc7dc;--on:#0d1d25;--red:#ff7a7f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d1d25;--card:#162c37;--ink:#e3eef2;--line:#4d7180;--sea:#7cc7dc;--on:#0d1d25;--red:#ff7a7f;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.35 system-ui,sans-serif;display:flex;flex-direction:column}
+header{display:flex;gap:8px;padding:10px;flex-wrap:wrap;align-items:center}
+header span{margin-right:auto}
+button{font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;text-align:left}
+button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+main{flex:1;overflow:auto}
+#map{display:flex;align-items:center;width:max-content;min-width:100%;min-height:100%;justify-content:center;padding:24px;box-sizing:border-box}
+.side,.node{display:flex;align-items:center}
+.L,.L .node{flex-direction:row-reverse}
+ul{list-style:none;margin:0;padding:0}
+li{position:relative;padding:3px 0 3px 24px}
+.L li{padding:3px 24px 3px 0;display:flex;justify-content:flex-end}
+li:before,li:after{content:"";position:absolute;left:0;border-left:1.5px solid var(--line);height:50%;width:24px}
+li:before{top:0}li:after{top:50%;border-top:1.5px solid var(--line)}
+li:first-child:before,li:last-child:after{border-left:0}
+.L li:before,.L li:after{left:auto;right:0;border-left:0;border-right:1.5px solid var(--line)}
+.L li:first-child:before,.L li:last-child:after{border-right:0}
+.node>ul{position:relative;margin-left:16px}.L .node>ul{margin:0 16px 0 0}
+.node>ul:before{content:"";position:absolute;top:50%;right:100%;width:16px;border-top:1.5px solid var(--line)}
+.L .node>ul:before{right:auto;left:100%}
+.node>button,.node>p{max-width:230px;flex:none;width:max-content;margin:0}
+.node>p{padding:3px 8px}
+.red{color:var(--red);border-color:var(--red);font-weight:700}
+.main{background:var(--sea);border-color:var(--sea);color:var(--on);font-weight:700;font-size:16px}
+#core{background:var(--card);border:3px solid var(--sea);border-radius:40px;padding:18px 24px;font-size:24px;font-weight:800;margin:0 28px;position:relative}
+#core:before,#core:after{content:"";position:absolute;top:50%;width:28px;border-top:2px solid var(--line)}
+#core:before{right:100%}#core:after{left:100%}
+[hidden]{display:none!important}
+</style>
+<header><span>Click a box with + to open it.</span><button id="open">Expand all</button><button id="close">Reset</button></header>
+<main><div id="map"><div class="side L" id="a"></div><div id="core">Well360</div><div class="side" id="b"></div></div></main>
+<script>
+const work=(p,list,ex)=>`Purpose: ${p}\nTypical work\n>${list.split(';').join('\n>')}${ex?'\nExample: '+ex:''}`;
+// each ">" is one level deeper; "!" marks the red headings
+const sub=(d,t)=>t.split('\n').map(l=>'>'.repeat(d)+l).join('\n');
+const left=`Planning and Reporting
+>Left side
+>>!Daily Reporting
+>>>Top right corner
+>>>>New Daily Report
+>>>>Move Daily Report
+>>>>Search Date
+>>>Top menu (middle right)
+>>>>KPI Planner
+>>>>Risk Register
+>>>>Time vs Depth
+>>>>Well Schematics
+>>>>Project Planning
+>>>>Experiences
+>>>>View Daily Report
+>>>>Rigbridge
+>>>Main options
+>>>>1. Daily Status
+>>>>>Record daily drilling progress
+>>>>>Enter operational activities
+>>>>>Record drilling hours and downtime
+>>>>>Document operational problems
+>>>>>Generate daily reports
+>>>>>Recent and active operations; free text search (e.g. Titas), field, well name, rig
+>>>>>View daily report; PDF button at top right
+>>>>2. HSE
+>>>>>HSE
+>>>>>Oil barrier / risk
+>>>>>QHSE
+>>>>3. Operations
+>>>>>Operation
+>>>>>Incident
+>>>>>Summary of activities
+>>>>>General remark
+>>>>>Project operation
+>>>>4. Drilling Data
+>>>>>Directional data
+>>>>>Hole size
+>>>>5. Fluids
+>>>>>Drilling fluid test
+>>>>>Fluid remark
+>>>>>Fluid volume
+>>>>>Solid control / cost handling
+>>>>>Wellbore cleanup
+>>>>>Packer fluid
+>>>>6. Bit / BHA / Run
+>>>>>Pump data
+>>>>>Run
+>>>>>Abandoned radioactive sources
+>>>>7. Geology
+>>>>>Lithology
+>>>>>Gas
+>>>>>Core pressure report
+>>>>>Core
+>>>>>Geology research
+>>>>>Primary geology
+>>>>>FIT / LOT / XLOT
+>>>>8. Weather / Sodality
+>>>>>Rig data
+>>>>>Anchor tensions
+>>>>9. Transport
+>>>>10. Consumption
+>>>>11. Personnel
+>>>>12. Casing
+>>>>>Casing
+>>>>>Wellhead items
+>>>>>Pressure test
+>>>>>Metal saving / debris
+>>>>>Well deformation
+>>>>13. Cementing
+>>>>>Cement type
+>>>>>Slurries
+>>>>14. Logging
+>>>>>Logging
+>>>>>Logging research
+>>>>15. Production Test
+>>>>16. Completion
+>>>>17. Mechanical Rig
+>>>>18. BOP Test
+>>>>19. Attach Well Log
+>>>>20. Disposal / Seepage
+>>>Daily Summary
+>>!KPI Planner (Key Performance Indicators)
+${sub(3,work('measure project and drilling performance','Track project performance against targets;Monitor drilling time and operational efficiency;Compare planned vs actual performance;Prepare KPI reports and dashboards'))}
+>>!Experiences & Improvements
+${sub(3,work('store lessons learned and improve future projects','Record problems from previous drilling projects;Document successful solutions;Identify opportunities for improvement;Share lessons with other teams;Track improvement actions;Project experience;Project improvement;Master experience;Main improvement;Subscription and automatic update messages;Overview and analysis'))}
+>>!Well and Wellbore
+${sub(3,work('manage information about wells and their wellbores','Maintain well information;Manage wellbore details;Track well design information;Manage drilling-related technical data'))}
+>>!Scheduler
+${sub(3,work('manage activity schedules and timelines','Create schedules;Set activity start and end dates;Monitor delays;Coordinate planned activities','schedule drilling equipment preparation, rig activities and well testing'))}
+>Right side
+>>!Project Planning
+${sub(3,work('organize and plan drilling and well projects','Create project plans;Define activities and milestones;Allocate resources;Track project progress;Coordinate different teams','plan a new offshore drilling project, including preparation, drilling, casing, testing and completion'))}
+>>!Risk Management
+${sub(3,work('identify and control risks before and during drilling','Identify potential operational risks;Record risks in a risk register;Evaluate likelihood and consequences;Assign mitigation actions;Monitor whether risks are controlled','identify possible unexpected high pressure underground and document preventive measures'))}
+>>!Drilling & Well Estimator (DWE)
+${sub(3,work('support drilling and well cost or resource estimation','Prepare drilling estimates;Estimate operational requirements;Support planning and budgeting'))}
+>>!Reference Data
+>>!Well360 Admin
+${sub(3,work('administer the Well360 application (generally for authorized administrators)','Manage user access and permissions;Configure application settings;Maintain administrative information;Support system administration'))}`;
+const right=`Overview and Analysis
+>KPI Analysis
+>>Non-productive time
+>>Stuck pipe
+>>Technical sidetrack
+>>ROP
+>>Hole cleaning
+>>Optimize BHA
+>>Target best improvement, etc.`;
+function parse(t){const root={k:[]},s=[root];for(const l of t.split('\n')){const d=l.match(/^>*/)[0].length,n={t:l.slice(d),k:[]};s[d].k.push(n);s[d+1]=n}return root.k[0]}
+const all=[];
+function make(n,d){const e=document.createElement('div');e.className='node';const red=n.t[0]=='!',has=n.k.length,b=document.createElement(has?'button':'p');const name=n.t.replace(/^!/,'');b.className=(red?'red':'')+(d?'':' main');e.append(b);b.textContent=name;
+if(has){const u=document.createElement('ul');for(const c of n.k){const li=document.createElement('li');li.append(make(c,d+1));u.append(li)}e.append(u);
+const set=o=>{u.hidden=!o;b.textContent=name+(o?'  −':'  +');b.setAttribute('aria-expanded',o)};all.push([set,d]);b.onclick=()=>{const x=b.getBoundingClientRect().left;set(u.hidden);document.querySelector('main').scrollLeft+=b.getBoundingClientRect().left-x}}return e}
+a.append(make(parse(left),0));b.append(make(parse(right),0));
+function view(f){all.forEach(([s,d])=>s(f(d)));const m=document.querySelector('main'),r=core.getBoundingClientRect();m.scrollLeft+=r.left+r.width/2-innerWidth/2;m.scrollTop=(m.scrollHeight-m.clientHeight)/2}
+document.getElementById('open').onclick=()=>view(()=>true);
+document.getElementById('close').onclick=()=>view(d=>d<2);
+view(d=>d<2);
+</script>
